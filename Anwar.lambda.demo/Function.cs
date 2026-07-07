@@ -29,6 +29,7 @@ public class Function
         {
             "GET" => await HandleGetRequest(request),
             "POST" => await HandlePostRequest(request),
+            "DELETE  =" => await HandleDeleteRequest(request),
 
         };
 
@@ -36,6 +37,7 @@ public class Function
        
     }
 
+  
     private async Task<APIGatewayHttpApiV2ProxyResponse> HandleGetRequest(APIGatewayHttpApiV2ProxyRequest request)
     {
         request.PathParameters.TryGetValue("userId", out var userIdString);
@@ -76,6 +78,25 @@ public class Function
         else
         {
             return BadResponse("Invalid user data in request body");
+        }
+    }
+
+    private async Task<APIGatewayHttpApiV2ProxyResponse> HandleDeleteRequest(APIGatewayHttpApiV2ProxyRequest request)
+    {
+        request.PathParameters.TryGetValue("userId", out var userIdString);
+        if (Guid.TryParse(userIdString, out var userId))
+        {
+            await _dynamoDbContext.DeleteAsync<User>(userId);
+            return new APIGatewayHttpApiV2ProxyResponse()
+            {
+                Body = "User deleted successfully",
+                StatusCode = 200
+            };
+
+        }
+        else
+        {
+            return BadResponse("Invalid userId in path");
         }
     }
 
