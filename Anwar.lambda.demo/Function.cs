@@ -11,7 +11,12 @@ namespace Anwar.lambda.demo;
 
 public class Function
 {
+    private readonly  DynamoDBContext _dynamoDbContext;
 
+    public Function()
+    {
+        _dynamoDbContext = new DynamoDBContext(new AmazonDynamoDBClient());
+    }
     /// <summary>
     /// A simple function that takes a string and does a ToUpper
     /// </summary>
@@ -20,12 +25,23 @@ public class Function
     /// <returns></returns>
     public async Task<APIGatewayHttpApiV2ProxyResponse> FunctionHandler(APIGatewayHttpApiV2ProxyRequest request, ILambdaContext context)
     {
+      return   request.RequestContext.Http.Method.ToUpper() switch
+        {
+            "GET" => await HandleGetRequest(request),
+            "POST" => await HandlePostRequest(request),
+
+        };
+
+
+       
+    }
+
+    private async Task<APIGatewayHttpApiV2ProxyResponse> HandleGetRequest(APIGatewayHttpApiV2ProxyRequest request)
+    {
         request.PathParameters.TryGetValue("userId", out var userIdString);
         if (Guid.TryParse(userIdString, out var userId))
         {
-
-            var dynamoDbContext = new DynamoDBContext(new AmazonDynamoDBClient());
-            var user = await dynamoDbContext.LoadAsync<User>(userId);
+            var user = await _dynamoDbContext.LoadAsync<User>(userId);
 
             if (user != null)
             {
@@ -36,17 +52,43 @@ public class Function
                 };
             }
         }
-        
+
         {
-            return new APIGatewayHttpApiV2ProxyResponse()
-            {
-                Body = "Invalid userId in path",
-                StatusCode = 400
-            };
+            return BadResponse("Invalid userId in path");
 
             //return input.Name.ToUpper();
         }
     }
+
+    private async Task<APIGatewayHttpApiV2ProxyResponse> HandlePostRequest(APIGatewayHttpApiV2ProxyRequest request)
+    {
+     var user = JsonSerializer.Deserialize<User>(request.Body);
+        if (user != null)
+        {
+          
+            await _dynamoDbContext.SaveAsync(user);
+            return new APIGatewayHttpApiV2ProxyResponse()
+            {
+                Body = "User saved successfully",
+                StatusCode = 200
+            };
+        }
+        else
+        {
+            return BadResponse("Invalid user data in request body");
+        }
+    }
+
+    private static APIGatewayHttpApiV2ProxyResponse BadResponse(string errorMessage)
+    {
+        return new APIGatewayHttpApiV2ProxyResponse()
+        {
+            Body = errorMessage,
+            StatusCode = 400
+        };
+    }
+
+   
 }
 public class User
 {
