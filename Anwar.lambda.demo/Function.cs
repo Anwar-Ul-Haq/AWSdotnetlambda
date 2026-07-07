@@ -29,7 +29,7 @@ public class Function
         {
             "GET" => await HandleGetRequest(request),
             "POST" => await HandlePostRequest(request),
-            "DELETE  =" => await HandleDeleteRequest(request),
+            "DELETE" => await HandleDeleteRequest(request),
 
         };
 
