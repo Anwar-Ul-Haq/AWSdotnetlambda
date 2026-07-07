@@ -1,3 +1,4 @@
 <Solution>
+  <Project Path="Anwar.lambda.demo.Annotations/Anwar.lambda.demo.Annotations.csproj" />
   <Project Path="Anwar.lambda.demo/Anwar.lambda.demo.csproj" />
 </Solution>

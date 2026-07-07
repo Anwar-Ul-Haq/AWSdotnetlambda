@@ -32,9 +32,7 @@ public class Function
             "DELETE" => await HandleDeleteRequest(request),
 
         };
-
-
-       
+                      
     }
 
   
